@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Legacy ERP — Five-Year Do-Nothing TCO</title>
+<link href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --midnight: #1a1e95; --pulse: #1e50fe; --cloud: #d0deff;
+    --cloud-mid: #e8eeff; --cloud-light: #f3f6ff; --white: #ffffff;
+    --red: #DC2626; --red-bg: #FEF2F2; --green: #065F46; --green-bg: #ECFDF5;
+    --radius: 10px;
+    --font: 'Darker Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  body { font-family: var(--font); font-size: 19px; color: #0A0A0A; background: var(--cloud-light); padding: 2rem 1rem 4rem; line-height: 1.55; }
+  .page { max-width: 900px; margin: 0 auto; }
+  .header { background: linear-gradient(135deg, var(--pulse) 0%, var(--midnight) 100%); border-radius: var(--radius); padding: 2rem 2.25rem; margin-bottom: 2rem; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+  .logo-lockup { display: flex; align-items: center; gap: 14px; }
+  
+  
+  
+  
+  .header-meta { text-align: right; flex-shrink: 0; }
+  .header-meta .doc-title { font-size: 19px; font-weight: 700; color: #fff; }
+  .header-meta .doc-sub { font-size: 15px; color: rgba(255,255,255,0.65); margin-top: 4px; }
+  .section-label { font-size: 14px; font-weight: 700; color: var(--pulse); text-transform: uppercase; letter-spacing: 0.1em; margin: 2rem 0 0.85rem; }
+  hr { border: none; border-top: 1px solid var(--cloud); margin: 2rem 0; }
+  .card { background: var(--white); border: 1px solid var(--cloud); border-radius: var(--radius); padding: 1.75rem; margin-bottom: 1rem; }
+  .slider-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 2.5rem; }
+  @media (max-width: 620px) { .slider-grid { grid-template-columns: 1fr; } }
+  .slider-row { display: flex; flex-direction: column; gap: 6px; }
+  .slider-row label { font-size: 15px; font-weight: 600; color: #111111; line-height: 1.35; }
+  .slider-control { display: flex; align-items: center; gap: 12px; }
+  .slider-control input[type=range] { flex: 1; height: 5px; cursor: pointer; accent-color: var(--pulse); border-radius: 4px; }
+  .slider-val { font-size: 16px; font-weight: 700; color: var(--pulse); min-width: 86px; text-align: right; }
+  .per-member { color: #111111; font-style: normal; font-weight: 600; }
+  .metric-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 12px; margin-bottom: 1.25rem; }
+  .metric { background: var(--white); border: 1px solid var(--cloud); border-radius: var(--radius); padding: 16px 18px; display: flex; flex-direction: column; min-height: 110px; }
+  .metric .mlabel { font-size: 14px; font-weight: 700; color: #333333; margin-bottom: 0; text-transform: uppercase; letter-spacing: 0.05em; text-align: center; }
+  .metric .mval { font-size: 28px; font-weight: 800; color: #0A0A0A; line-height: 1.1; flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px 0 4px; }
+  .metric .msub { font-size: 14px; color: #333333; margin-top: auto; font-weight: 500; text-align: center; }
+  .metric.danger { border-color: #FECACA; background: var(--red-bg); }
+  .metric.danger .mval { color: var(--red); }
+  .metric.good { border-color: #A7F3D0; background: var(--green-bg); }
+  .metric.good .mval { color: var(--green); font-size: 20px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; table-layout: fixed; }
+  th { font-size: 13px; font-weight: 700; color: var(--midnight); text-align: left; padding: 11px 14px; border-bottom: 2px solid var(--cloud); background: var(--cloud-light); text-transform: uppercase; letter-spacing: 0.06em; }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--cloud-light); color: #0A0A0A; vertical-align: top; line-height: 1.5; }
+  td.cat { color: var(--midnight); font-size: 14px; font-weight: 700; }
+  td.basis { font-size: 14px; color: #333333; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: #0A0A0A; }
+  td.red { text-align: right; color: var(--red); font-weight: 700; font-variant-numeric: tabular-nums; }
+  tr:last-child td { border-bottom: none; }
+  tr.total td { border-top: 2px solid var(--cloud); font-weight: 700; background: var(--cloud-light); font-size: 15px; }
+  tr:hover td { background: var(--cloud-light); }
+  .chart-wrap { position: relative; width: 100%; height: 300px; margin: 1rem 0 0.75rem; }
+  #chart-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  #chart-legend span { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: #111111; }
+  #chart-legend .dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+  .strat-cat { color: var(--pulse); font-size: 14px; font-weight: 700; }
+  .strat-desc { font-size: 15px; color: #111111; line-height: 1.6; }
+  .note { font-size: 14px; color: #333333; margin-top: 0.75rem; line-height: 1.65; font-weight: 500; }
+  .footer { margin-top: 2.5rem; padding: 1.5rem 1.75rem; background: var(--midnight); border-radius: var(--radius); font-size: 15px; color: rgba(255,255,255,0.65); line-height: 1.65; font-weight: 500; }
+  .footer a { color: var(--cloud); text-decoration: none; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <div class="logo-lockup">
+      <img src="data:image/png;base64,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" alt="DIY-ERP" style="height:44px;width:auto;flex-shrink:0;">
+      </div>
+    <div class="header-meta">
+      <div class="doc-title">Five-Year Do-Nothing TCO</div>
+      <div class="doc-sub">Upper mid-market · 100–250 staff · $100M+ revenue</div>
+    </div>
+  </div>
+
+  <div class="section-label">Adjust inputs to your organisation</div>
+  <div class="card">
+    <div class="slider-grid">
+      <div class="slider-row">
+        <label>Finance/ops staff affected</label>
+        <div class="slider-control">
+          <input type="range" min="0" max="60" value="20" step="1" id="s_staff" oninput="calc()">
+          <span class="slider-val" id="v_staff">20 people</span>
+        </div>
+      </div>
+      <div class="slider-row">
+        <label>Avg fully loaded salary (AUD)</label>
+        <div class="slider-control">
+          <input type="range" min="0" max="160000" value="95000" step="5000" id="s_sal" oninput="calc()">
+          <span class="slider-val" id="v_sal">$95k</span>
+        </div>
+      </div>
+      <div class="slider-row">
+        <label>Hours/week lost to manual workarounds <em class="per-member">per team member</em></label>
+        <div class="slider-control">
+          <input type="range" min="0" max="20" value="6" step="1" id="s_hrs" oninput="calc()">
+          <span class="slider-val" id="v_hrs">6 hrs</span>
+        </div>
+      </div>
+      <div class="slider-row">
+        <label>Annual support &amp; maintenance cost (AUD)</label>
+        <div class="slider-control">
+          <input type="range" min="0" max="300000" value="80000" step="5000" id="s_supp" oninput="calc()">
+          <span class="slider-val" id="v_supp">$80k</span>
+        </div>
+      </div>
+      <div class="slider-row">
+        <label>Customisation &amp; break-fix spend/yr (AUD)</label>
+        <div class="slider-control">
+          <input type="range" min="0" max="200000" value="50000" step="5000" id="s_custom" oninput="calc()">
+          <span class="slider-val" id="v_custom">$50k</span>
+        </div>
+      </div>
+      <div class="slider-row">
+        <label>Hardware refresh cycle (years)</label>
+        <div class="slider-control">
+          <input type="range" min="0" max="7" value="5" step="1" id="s_hw" oninput="calc()">
+          <span class="slider-val" id="v_hw">5 yr cycle</span>
+        </div>
+      </div>
+      <div class="slider-row">
+        <label>Hardware refresh cost (AUD)</label>
+        <div class="slider-control">
+          <input type="range" min="0" max="150000" value="40000" step="5000" id="s_hwcost" oninput="calc()">
+          <span class="slider-val" id="v_hwcost">$40k</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+  <div class="section-label">Five-year summary</div>
+  <div class="metric-grid" id="metrics"></div>
+  <div class="card">
+    <div class="chart-wrap"><canvas id="tcoChart"></canvas></div>
+    <div id="chart-legend"></div>
+  </div>
+
+  <hr>
+  <div class="section-label">Cost category detail — five-year total</div>
+  <div class="card" style="padding:0;overflow:hidden;">
+    <table>
+      <thead><tr>
+        <th style="width:30%">Cost category</th>
+        <th style="width:36%">Basis</th>
+        <th style="width:15%;text-align:right">Annual</th>
+        <th style="width:19%;text-align:right">5-year total</th>
+      </tr></thead>
+      <tbody id="detail-body"></tbody>
+    </table>
+  </div>
+
+  <hr>
+  <div class="section-label">Risk costs — probability-weighted</div>
+  <div class="card" style="padding:0;overflow:hidden;">
+    <table>
+      <thead><tr>
+        <th style="width:27%">Risk event</th>
+        <th style="width:30%">Basis</th>
+        <th style="width:12%;text-align:right">Probability</th>
+        <th style="width:14%;text-align:right">Impact</th>
+        <th style="width:17%;text-align:right">Expected cost</th>
+      </tr></thead>
+      <tbody id="risk-body"></tbody>
+      <tfoot>
+        <tr class="total">
+          <td colspan="4">Total probability-weighted risk exposure (5-yr)</td>
+          <td class="red" id="risk-total"></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  <p class="note">Risk costs are probability-weighted expected values, not worst-case scenarios. Sources: Gartner ERP failure rates, IBM Cost of a Data Breach 2023, Panorama Consulting ERP research.</p>
+
+  <hr>
+  <div class="section-label">Strategic cost — named but not quantified</div>
+  <div class="card" style="padding:0;overflow:hidden;">
+    <table>
+      <thead><tr><th style="width:21%">Category</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td class="strat-cat">AI capability gap</td><td class="strat-desc">Modern ERP platforms including Business Central ship Copilot natively. Legacy systems have no AI integration pathway. Competitors adopting AI-assisted forecasting, procurement, and reporting gain a compounding productivity advantage estimated at 10&ndash;15% of finance staff cost annually (Gartner, 2024).</td></tr>
+        <tr><td class="strat-cat">Data quality &amp; reporting</td><td class="strat-desc">Disparate systems produce reconciliation overhead and reporting latency. Boards make decisions on data that is days or weeks old. The cost is not in spreadsheet hours &mdash; it is in decisions made with incomplete information.</td></tr>
+        <tr><td class="strat-cat">Talent attraction &amp; retention</td><td class="strat-desc">Finance and operations professionals benchmark employers on technology quality. Legacy systems are a friction factor in attracting mid-career talent and a retention risk with high performers who have modern-system experience.</td></tr>
+        <tr><td class="strat-cat">End-of-life support risk</td><td class="strat-desc">Vendors routinely discontinue support for older ERP versions. Forced migration costs are typically 30&ndash;50% higher than planned migration &mdash; driven by urgency, reduced partner availability, and accumulated data complexity.</td></tr>
+        <tr><td class="strat-cat">Cyber security exposure</td><td class="strat-desc">On-premise and legacy systems rely on the organisation&rsquo;s own patching discipline. Cloud-native platforms receive continuous security updates from the vendor. A single breach event typically costs $500k–$2M in remediation, notification, and reputational damage.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr>
+  <div class="section-label">Total five-year do-nothing cost</div>
+  <div class="metric-grid">
+    <div class="metric danger"><div class="mlabel">Quantified direct costs</div><div class="mval" id="grand-direct"></div><div class="msub">Hard costs, 5 years</div></div>
+    <div class="metric danger"><div class="mlabel">Probability-weighted risk</div><div class="mval" id="grand-risk"></div><div class="msub">Expected value, 5 years</div></div>
+    <div class="metric danger"><div class="mlabel">Total quantified exposure</div><div class="mval" id="grand-total"></div><div class="msub">Excludes strategic costs above</div></div>
+    <div class="metric good"><div class="mlabel">Indicative DIY-ERP investment</div><div class="mval">$180k</div><div class="msub">Fixed price &mdash; risk sits with partner, not you</div></div>
+  </div>
+  <p class="note">Indicative for a 100–250 staff upper mid-market organisation. Includes fixed-price implementation fees and first-year Business Central licensing. Internal ISU time should be modelled as a redeployment of existing headcount, not an incremental cost.</p>
+
+  <div class="footer">
+    Model produced for board/CFO discussion. All assumptions are adjustable and should be validated with the finance team prior to presentation. Risk probabilities are indicative based on published industry research. Strategic costs are described qualitatively; dollar values are not assigned to avoid overclaiming on unquantifiable items.<br><br>
+    <a href="https://diy-erp.com" target="_blank">diy-erp.com</a> &nbsp;&middot;&nbsp; +61 (7) 3303 0215 &nbsp;&middot;&nbsp; Business Central in Under 20 Weeks. Guaranteed.
+  </div>
+</div>
+
+<script>
+let chart = null;
+function fmtK(n) {
+  const abs = Math.abs(n);
+  if (abs >= 1000000) return '$' + (n/1000000).toFixed(1) + 'M';
+  if (abs >= 1000)    return '$' + Math.round(n/1000) + 'k';
+  return '$' + Math.round(n);
+}
+function calc() {
+  const staff     = +document.getElementById('s_staff').value;
+  const sal       = +document.getElementById('s_sal').value;
+  const hrs       = +document.getElementById('s_hrs').value;
+  const supp      = +document.getElementById('s_supp').value;
+  const custom    = +document.getElementById('s_custom').value;
+  const hwCycle   = +document.getElementById('s_hw').value;
+  const hwCost    = +document.getElementById('s_hwcost').value;
+
+  document.getElementById('v_staff').textContent        = staff + ' people';
+  document.getElementById('v_sal').textContent          = '$' + Math.round(sal/1000) + 'k';
+  document.getElementById('v_hrs').textContent          = hrs + ' hrs';
+  document.getElementById('v_supp').textContent         = fmtK(supp);
+  document.getElementById('v_custom').textContent       = fmtK(custom);
+  document.getElementById('v_hw').textContent           = hwCycle + ' yr cycle';
+  document.getElementById('v_hwcost').textContent       = fmtK(hwCost);
+  const hourlyRate   = sal > 0 ? sal / 1800 : 0;
+  const manualWaste  = staff * hrs * 52 * hourlyRate;
+  const hwAnn        = hwCycle > 0 ? hwCost / hwCycle : 0;
+  const itAdminAnn   = sal * 0.15;
+  const reconcileAnn = staff * 0.2 * sal * 0.05;
+  const reportingAnn = staff * 0.1 * sal * 0.1;
+  const rows = [
+    { cat:'Manual workarounds & rework',   basis: staff+' staff × '+hrs+' hrs/wk × $'+Math.round(hourlyRate)+'/hr', ann:manualWaste,  color:'#1e50fe' },
+    { cat:'Vendor support & maintenance',   basis:'Licence fees, support contracts, patches',                                   ann:supp,         color:'#3B82F6' },
+    { cat:'Customisation & break-fix',      basis:'Consultant fees to maintain custom code',                                    ann:custom,       color:'#60A5FA' },
+    { cat:'Hardware & infrastructure',      basis:'Refresh every '+hwCycle+' yrs, amortised annually',                         ann:hwAnn,        color:'#93C5FD' },
+    { cat:'IT administration overhead',     basis:'15% of one FTE salary for legacy upkeep',                                   ann:itAdminAnn,   color:'#A5B4FC' },
+    { cat:'Data reconciliation overhead',   basis:'20% of staff × 5% time reconciling across systems',                    ann:reconcileAnn, color:'#C7D2FE' },
+    { cat:'Reporting latency cost',         basis:'10% of staff × 10% time on manual reporting',                          ann:reportingAnn, color:'#d0deff' },
+  ];
+
+  const directTotal5 = rows.reduce((a,r) => a + r.ann*5, 0);
+
+  document.getElementById('detail-body').innerHTML = rows.map(r =>
+    '<tr><td class="cat">'+r.cat+'</td><td class="basis">'+r.basis+'</td>' +
+    '<td class="num">'+fmtK(r.ann)+'</td><td class="red">'+fmtK(r.ann*5)+'</td></tr>'
+  ).join('') +
+  '<tr class="total"><td colspan="2">Total direct costs</td><td class="num">'+fmtK(directTotal5/5)+'</td><td class="red">'+fmtK(directTotal5)+'</td></tr>';
+
+  const risks = [
+    { event:"Key-person departure (only person who understands the customisations)", basis:"Recruitment + re-implementation of custom code", prob:0.40, impact:sal*1.5 },
+    { event:"Security breach / ransomware on legacy system", basis:"Remediation, notification, regulatory cost", prob:0.20, impact:350000 },
+    { event:"Forced end-of-life migration (vendor discontinues support)", basis:"Unplanned migration at premium rates", prob:0.35, impact:directTotal5*0.3 },
+    { event:"Compliance failure due to audit trail gaps", basis:"Regulatory penalty + remediation", prob:0.15, impact:120000 },
+    { event:"Integration failure causing data loss or reporting error", basis:"Recovery, restatement, management time", prob:0.25, impact:80000 }
+  ];
+  let riskTotal = 0;
+  document.getElementById('risk-body').innerHTML = risks.map(r => {
+    const exp = r.prob * r.impact;
+    riskTotal += exp;
+    return '<tr><td class="cat">'+r.event+'</td><td class="basis">'+r.basis+'</td>' +
+      '<td class="num">'+Math.round(r.prob*100)+'%</td><td class="num">'+fmtK(r.impact)+'</td>' +
+      '<td class="red">'+fmtK(exp)+'</td></tr>';
+  }).join('');
+  document.getElementById('risk-total').textContent = fmtK(riskTotal);
+
+  const grandTotal = directTotal5 + riskTotal;
+  document.getElementById('grand-direct').textContent = fmtK(directTotal5);
+  document.getElementById('grand-risk').textContent   = fmtK(riskTotal);
+  document.getElementById('grand-total').textContent  = fmtK(grandTotal);
+
+  document.getElementById('metrics').innerHTML =
+    '<div class="metric"><div class="mlabel">Annual direct cost</div><div class="mval">'+fmtK(directTotal5/5)+'</div><div class="msub">Average per year</div></div>' +
+    '<div class="metric danger"><div class="mlabel">5-year direct total</div><div class="mval">'+fmtK(directTotal5)+'</div><div class="msub">Hard costs only</div></div>' +
+    '<div class="metric danger"><div class="mlabel">Probability-weighted risk</div><div class="mval">'+fmtK(riskTotal)+'</div><div class="msub">Total risk exposure · 5yr</div></div>' +
+    '<div class="metric danger"><div class="mlabel">Total quantified exposure</div><div class="mval">'+fmtK(grandTotal)+'</div><div class="msub">Direct + risk-weighted · 5yr</div></div>';
+
+  const labels = ['Yr 1','Yr 2','Yr 3','Yr 4','Yr 5'];
+  const datasets = rows.map(r => ({ label:r.cat, data:labels.map(()=>Math.round(r.ann)), backgroundColor:r.color, borderWidth:0 }));
+  if (chart) chart.destroy();
+  chart = new Chart(document.getElementById('tcoChart'), {
+    type:'bar', data:{labels, datasets},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          backgroundColor:'#1a1e95',
+          callbacks:{
+            label: ctx => ' '+ctx.dataset.label+': '+fmtK(ctx.raw),
+            footer: items => 'Total: '+fmtK(items.reduce((a,b)=>a+b.raw,0))
+          }
+        }
+      },
+      scales:{
+        x:{ stacked:true, grid:{display:false}, ticks:{color:'#333333', font:{size:14, family:'Darker Grotesque'}} },
+        y:{ stacked:true, grid:{color:'#e8eeff'}, ticks:{color:'#333333', font:{size:14, family:'Darker Grotesque'}, callback:v=>fmtK(v)} }
+      }
+    }
+  });
+
+  document.getElementById('chart-legend').innerHTML = rows.map(r =>
+    '<span><span class="dot" style="background:'+r.color+'"></span>'+r.cat+'</span>'
+  ).join('');
+}
+calc();
+</script>
+</body>
+</html>
